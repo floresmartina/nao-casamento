@@ -122,7 +122,7 @@
   <p class="texto">primeiro o cartório. depois, churrasco,<br>chopp e bolo com quem a gente ama.</p>
   <div class="data-oval">
     <svg viewBox="0 0 520 140" preserveAspectRatio="none" aria-hidden="true"><path d="M262 10 C410 8 512 36 506 74 C500 116 380 132 252 130 C120 128 14 112 12 70 C10 30 110 8 280 14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
-    <p class="data" id="txtData">[DIA] · 01 · 2027</p>
+    <p class="data" id="txtData">09 · 01 · 2027</p>
     <p class="cidade" id="txtLocal">SANTOS · SP</p>
   </div>
 
@@ -131,6 +131,10 @@
 <filter id="il-rough" x="-5%" y="-5%" width="110%" height="110%">
 <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4"></feTurbulence>
 <feDisplacementMap in="SourceGraphic" scale="4"></feDisplacementMap>
+</filter>
+<filter id="il-roughblob" x="-10%" y="-10%" width="120%" height="120%">
+<feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9"></feTurbulence>
+<feDisplacementMap in="SourceGraphic" scale="12"></feDisplacementMap>
 </filter>
 <clipPath id="il-vaseclip">
 <path d="M188 300 L188 340 C150 360 146 420 150 470 C152 505 170 520 200 520 C230 520 248 505 250 470 C254 420 250 360 212 340 L212 300 Z"></path>
@@ -323,25 +327,6 @@
         <p class="msg-erro">escolhe uma das opções.</p>
       </div>
 
-      <div class="revela" id="blocoAcomp">
-        <div class="campo" data-campo="acompanhante">
-          <span class="rotulo">Vai levar acompanhante?</span>
-          <div class="escolha" role="radiogroup">
-            <input type="radio" name="acompanhante" id="acSim" value="Sim"><label for="acSim">sim</label>
-            <input type="radio" name="acompanhante" id="acNao" value="Não"><label for="acNao">não, vou só</label>
-          </div>
-          <p class="msg-erro">escolhe uma das opções.</p>
-        </div>
-
-        <div class="revela" id="blocoNomeAcomp">
-          <div class="campo" data-campo="nomeAcompanhante">
-            <label class="rotulo" for="nomeAcompanhante">Nome do acompanhante</label>
-            <input id="nomeAcompanhante" name="nomeAcompanhante" type="text" placeholder="nome e sobrenome" maxlength="120">
-            <p class="msg-erro">faltou o nome de quem vem com você.</p>
-          </div>
-        </div>
-      </div>
-
       <div class="campo">
         <label class="rotulo" for="recado">Recado <span class="opcional">(opcional)</span></label>
         <textarea id="recado" name="recado" maxlength="500" placeholder="um oi, uma dúvida, uma música pra playlist..."></textarea>
@@ -369,7 +354,7 @@
 
   /* ====== textos: edite aqui ====== */
   var EVENTO = {
-    data:  "[DIA] · 01 · 2027",
+    data:  "09 · 01 · 2027",
     local: "SANTOS · SP",
     prazo: "responda até dd/mm"
   };
@@ -388,8 +373,6 @@
   document.querySelector(".bloco-titulo .brush").innerHTML = brushHTML("você vem?");
 
   var form = document.getElementById("form");
-  var blocoAcomp = document.getElementById("blocoAcomp");
-  var blocoNomeAcomp = document.getElementById("blocoNomeAcomp");
   var celular = document.getElementById("celular");
 
   function valorRadio(nome){
@@ -398,8 +381,6 @@
   }
 
   form.addEventListener("change", function(e){
-    if (e.target.name === "vai") blocoAcomp.classList.toggle("aberto", e.target.value === "Sim");
-    if (e.target.name === "acompanhante") blocoNomeAcomp.classList.toggle("aberto", e.target.value === "Sim");
     var c = e.target.closest(".campo"); if (c) c.classList.remove("erro");
   });
   form.addEventListener("input", function(e){
@@ -423,14 +404,14 @@
   }
 
   function coletar(){
-    var vai = valorRadio("vai"), ac = valorRadio("acompanhante");
+    var vai = valorRadio("vai");
     return {
       nome: form.nome.value.trim(),
       email: form.email.value.trim(),
       celular: form.celular.value.trim(),
       vai: vai,
-      acompanhante: vai === "Sim" ? ac : "",
-      nomeAcompanhante: (vai === "Sim" && ac === "Sim") ? form.nomeAcompanhante.value.trim() : "",
+      acompanhante: vai === "Sim" ? "Não" : "", // sem acompanhante: cada convite é de uma pessoa
+      nomeAcompanhante: "",
       recado: form.recado.value.trim()
     };
   }
@@ -441,8 +422,6 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) erros.push("email");
     if (d.celular.replace(/\D/g,"").length < 10) erros.push("celular");
     if (!d.vai) erros.push("vai");
-    if (d.vai === "Sim" && !d.acompanhante) erros.push("acompanhante");
-    if (d.acompanhante === "Sim" && d.nomeAcompanhante.length < 2) erros.push("nomeAcompanhante");
     return erros;
   }
 
@@ -503,9 +482,7 @@
     var p = document.getElementById("obgTexto");
     if (d.vai === "Sim") {
       t.innerHTML = brushHTML("oba, " + primeiro + "!");
-      p.textContent = d.acompanhante === "Sim"
-        ? "anotamos você e " + d.nomeAcompanhante.split(/\s+/)[0] + ". mais perto da data a gente manda o endereço e os detalhes."
-        : "anotamos sua presença. mais perto da data a gente manda o endereço e os detalhes.";
+      p.textContent = "anotamos sua presença. mais perto da data a gente manda o endereço e os detalhes.";
     } else {
       t.innerHTML = brushHTML("que pena, " + primeiro);
       p.textContent = "obrigada por avisar. a gente vai sentir sua falta e brindar por você.";
@@ -517,8 +494,6 @@
 
   document.getElementById("btnNovo").addEventListener("click", function(){
     form.reset();
-    blocoAcomp.classList.remove("aberto");
-    blocoNomeAcomp.classList.remove("aberto");
     btn.disabled = false; btn.textContent = "Enviar resposta";
     document.getElementById("obrigado").style.display = "none";
     form.style.display = "block";
