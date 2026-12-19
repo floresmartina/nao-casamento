@@ -105,6 +105,10 @@
   .obrigado p{font-size:16px;max-width:32ch;margin:16px auto 22px}
   .link{background:none;border:0;font:inherit;font-size:14px;color:var(--tinta);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 
+  .presentes-link{display:block;margin-top:40px;padding:18px 20px;border:2px dashed var(--tinta);border-radius:6px;color:var(--tinta);text-decoration:none;transform:rotate(-1deg);transition:transform .15s}
+  .presentes-link:hover{transform:rotate(0) translateY(-2px)}
+  .presentes-link .brush{font-size:40px;line-height:1;display:block}
+  .presentes-link small{display:block;font-size:13.5px;margin-top:4px}
   .rodape{margin-top:46px;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--tinta-60)}
 </style>
 </head>
@@ -302,6 +306,8 @@
     </div>
   </section>
 
+  <a class="presentes-link" href="presentes.html"><span class="brush" id="txtPresentes">lista de presentes</span><small>tá bom, vocês venceram &rarr;</small></a>
+
   <p class="rodape">com amor · Martina &amp; Bruno</p>
 </main>
 
@@ -328,6 +334,7 @@
       .replace(/[ãõáéíóúâêôçÁÉÍÓÚÇ]/g,function(c){var a=ACENTOS[c];return '<span class="acc '+a[1]+'">'+a[0]+'</span>';});
   }
   document.querySelector(".bloco-titulo .brush").innerHTML = brushHTML("você vem?");
+  document.querySelector(".presentes-link").href = "presentes.html" + location.search;
 
   var form = document.getElementById("form");
   var celular = document.getElementById("celular");
