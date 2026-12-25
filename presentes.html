@@ -93,6 +93,11 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   .registro{margin-top:22px;padding-top:20px;border-top:2px dashed var(--tinta-25);text-align:left}
   .reg-titulo{display:block;text-align:center;font-size:44px;line-height:.9;transform:rotate(-2deg)}
   .reg-sub{text-align:center;font-size:13.5px;margin-top:8px}
+  .registro.lembrete{border:2px solid var(--tinta);border-radius:8px;padding:18px 16px;margin-top:22px;animation:cutuca .5s ease 2}
+  .registro.lembrete .reg-sub{font-weight:700}
+  @keyframes cutuca{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  @media (prefers-reduced-motion:reduce){.registro.lembrete{animation:none}}
+  .dica-nome{font-size:13px;margin-top:8px}
   .registro input[type=text],.registro textarea{width:100%;font:inherit;font-size:16px;color:var(--tinta);background:transparent;border:0;border-bottom:2px solid var(--tinta);border-radius:0;padding:6px 2px 8px;outline:none}
   .registro textarea{border:2px solid var(--tinta);border-radius:4px;padding:8px 10px;resize:vertical;min-height:80px;font-size:15px}
   .registro input::placeholder,.registro textarea::placeholder{color:var(--tinta-25)}
@@ -184,12 +189,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       <label class="rotulo" for="jCodigo">Pix copia e cola</label>
       <textarea class="codigo" id="jCodigo" readonly></textarea>
       <button class="copiar" type="button" id="btnCopiar">copiar código</button>
+      <p class="dica-nome" id="jDica" hidden>depois de pagar, volta aqui e deixa seu nome ali embaixo 👇</p>
       <p class="j-nota" id="jNota"></p>
       <p class="aviso" id="jAviso" hidden>pré-visualização: a chave Pix ainda não foi colocada no site, então esse código não funciona.</p>
 
       <form class="registro" id="jRegistro" novalidate>
         <span class="brush reg-titulo">fez o Pix?</span>
-        <p class="reg-sub">deixa seu nome (e um recado, se quiser) pra gente saber a quem agradecer.</p>
+        <p class="reg-sub" id="regSub">deixa seu nome (e um recado, se quiser) pra gente saber a quem agradecer.</p>
         <div class="campo" id="campoNome">
           <label class="rotulo" for="regNome">seu nome</label>
           <input id="regNome" type="text" autocomplete="name" maxlength="120" placeholder="nome e sobrenome">
@@ -399,6 +405,9 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     document.getElementById("jNota").textContent = NOTAS[Math.floor(Math.random()*NOTAS.length)];
     document.getElementById("jAviso").hidden = !preview;
     document.getElementById("btnCopiar").textContent = "copiar código";
+    document.getElementById("jDica").hidden = true;
+    lembrou = false; reg.classList.remove("lembrete");
+    document.getElementById("regSub").textContent = SUB_PADRAO;
     jPix.hidden = false;
   }
 
@@ -424,12 +433,28 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 
   document.getElementById("btnCopiar").addEventListener("click", function(){
     var t = document.getElementById("jCodigo"), btn = this;
-    function ok(){ btn.textContent = "copiado!"; }
+    function ok(){ btn.textContent = "copiado!"; document.getElementById("jDica").hidden = false; }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(ok, function(){ t.select(); document.execCommand("copy"); ok(); });
     else { t.select(); document.execCommand("copy"); ok(); }
   });
-  document.getElementById("btnFechar").addEventListener("click", function(){ janela.close(); });
-  janela.addEventListener("click", function(e){ if (e.target === janela) janela.close(); });
+  var SUB_PADRAO = document.getElementById("regSub").textContent, lembrou = false;
+  function precisaLembrar(){ return !jPix.hidden && !reg.hidden && regOk.hidden && !lembrou; }
+  function lembrar(){
+    lembrou = true;
+    document.getElementById("regSub").textContent = "ei, antes de ir: se já fez o Pix, deixa seu nome pra gente saber a quem agradecer 💙 (se ainda não fez, é só fechar de novo)";
+    reg.classList.remove("lembrete"); void reg.offsetWidth; reg.classList.add("lembrete");
+    reg.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(function(){ document.getElementById("regNome").focus({ preventScroll: true }); }, 350);
+  }
+  function tentaFechar(){ if (precisaLembrar()) lembrar(); else janela.close(); }
+  document.getElementById("btnFechar").addEventListener("click", tentaFechar);
+  janela.addEventListener("click", function(e){ if (e.target === janela) tentaFechar(); });
+  janela.addEventListener("cancel", function(e){ if (precisaLembrar()) { e.preventDefault(); lembrar(); } });
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "visible" && janela.open && !jPix.hidden && !reg.hidden && regOk.hidden && !document.getElementById("jDica").hidden) {
+      reg.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  });
 </script>
 </body>
 </html>
